@@ -14,9 +14,9 @@ PLAYER_START_X = 370
 PLAYER_START_Y = 380
 ENEMY_START_Y_MIN = 50
 ENEMY_START_Y_MAX = 150
-ENEMY_SPEED_X = 4
-ENEMY_SPEED_Y = 40
-BULLET_SPEED_Y = 10
+ENEMY_SPEED_X = 2
+ENEMY_SPEED_Y = 20
+BULLET_SPEED_Y = 5
 COLLISION_DISTANCE = 27
 # 3) Initialize pygame using `pygame.init()`.
 pygame.init()
@@ -24,6 +24,7 @@ pygame.init()
 screen = pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT))
 # 5) Load background image using `pygame.image.load('background.png')`.
 background = pygame.image.load("bg_image.jpg")
+background = pygame.transform.scale(background, (SCREEN_WIDTH, SCREEN_HEIGHT))
 # 6) Set the game title and icon:
 caption = pygame.display.set_caption("Space Invader")
 icon = pygame.image.load("icon_image.jpg")
@@ -31,6 +32,7 @@ pygame.display.set_icon(icon)
 #    b) Set initial player position using `playerX` and `playerY`.
 #    c) Create `playerX_change = 0` to control horizontal movement.
 player_image = pygame.image.load("player_image.jpg")
+player_image = pygame.transform.scale(player_image, (100, 100))
 playerX = PLAYER_START_X
 playerY = PLAYER_START_Y
 playerX_change = 0
@@ -50,6 +52,7 @@ num_of_enemies = 6
 #    d) Set initial X speed (ENEMY_SPEED_X) and Y drop speed (ENEMY_SPEED_Y).
 for _i in range(num_of_enemies):
     enemy_image.append(pygame.image.load("enemy_image.jpg"))
+    enemy_image[_i] = (pygame.transform.scale(enemy_image, (50, 50)))
     enemyX.append(random.randint(0, SCREEN_WIDTH - 64))
     enemyY.append(random.randint(ENEMY_START_Y_MIN, ENEMY_START_Y_MAX))
     enemyX_change.append(ENEMY_SPEED_X)
@@ -69,11 +72,11 @@ bullet_state = "ready"
 #     b) Load a font using `pygame.font.Font(...)`.
 #     c) Set score text position (textX, textY).
 score_value = 0
-font = pygame.font.Font("Ariel", 32)
+font = pygame.font.Font("freesansbold.ttf", 32)
 textX = 10
 textY = 10
 # 12) Setup game-over text font using a larger font size.
-over_font = pygame.font.Font("Freesansbold.ttf", 64)
+over_font = pygame.font.Font("freesansbold.ttf", 64)
 # 13) Define helper functions:
 #     a) `show_score(x, y)` to render and display the score on the screen.
 #     b) `game_over_text()` to display "GAME OVER" on the screen.
@@ -103,10 +106,12 @@ def iscollision(enemyX, enemyY, bulletX, bulletY):
     distance = math.sqrt((enemyX - bulletX)**2 + (enemyY - bulletY)**2)
     return distance < COLLISION_DISTANCE
 # 14) Start the main game loop with `running = True`.
-
+running = True
 # 15) Every frame inside the loop:
 #     a) Clear the screen and draw the background image.
-
+while running:
+    screen.fill((0, 0, 0))
+    screen.blit(background, (0, 0))
 # 16) Handle events (keyboard and quit):
 #     a) If `pygame.QUIT`, stop the loop.
 #     b) If a key is pressed (`pygame.KEYDOWN`):
@@ -117,11 +122,24 @@ def iscollision(enemyX, enemyY, bulletX, bulletY):
 #          ii) Call `fire_bullet(bulletX, bulletY)`
 #     c) If key is released (`pygame.KEYUP`) for LEFT/RIGHT:
 #        - Set `playerX_change = 0` to stop movement.
-
+    for event in pygame.event.get():
+        if event.type == pygame.QUIT:
+            running = False
+        if event.type == (pygame.KEYDOWN):
+            if event.key == pygame.K_LEFT:
+                playerX_change = -5
+            if event.key == pygame.K_RIGHT:
+                playerX_change = 5
+            if event.key == pygame.K_SPACE and bullet_state == "ready":
+                bulletX = playerX  
+                fire_bullet(bulletX, bulletY)  
+        if event.type == pygame.KEYUP and event.key in [pygame.K_LEFT, pygame.K_RIGHT]:
+            playerX_change = 0 
 # 17) Update player movement:
 #     a) Add `playerX_change` to `playerX`.
 #     b) Clamp player position so it stays inside the screen boundaries.
-
+    playerX += playerX_change
+    playerX = max(0, min(playerX, SCREEN_WIDTH - 64))
 # 18) Update enemy movement for each enemy:
 #     a) If any enemy goes below Y > 340:
 #        - Move all enemies off-screen (enemyY = 2000)
@@ -137,15 +155,40 @@ def iscollision(enemyX, enemyY, bulletX, bulletY):
 #          ii) Increase score by 1.
 #          iii) Respawn enemy at a new random position.
 #     e) Draw the enemy on the screen.
-
+    for i in range(num_of_enemies):
+        if enemyY[i] > 340:
+            for j in range(num_of_enemies):
+                enemyY[j] == 2000
+            game_over_text()
+            break
+        enemyX[i] += enemyX_change[i]
+        if enemyX[i] <= 0 or enemyX[i] >= SCREEN_WIDTH - 64:
+            enemyX_change[i] *= -1
+            enemyY[i] += enemyY_change[i]
+        if iscollision(enemyX[i], enemyY[i], bulletX, bulletY):
+            bulletY = PLAYER_START_Y
+            bullet_state = "ready"
+            score_value += 1
+            enemyX_i = random.randint(0, SCREEN_WIDTH - 64)
+            enemyY_i = random.randint(ENEMY_START_Y_MIN, ENEMY_START_Y_MAX)
+        enemy(enemyX[i], enemyY[i], i)
 # 19) Update bullet movement:
 #     a) If bullet goes off the top of the screen (`bulletY <= 0`):
 #        - Reset bulletY and set `bullet_state = "ready"`.
 #     b) If bullet_state is "fire":
 #        - Draw the bullet.
 #        - Move the bullet upward by decreasing `bulletY`.
-
+    if bulletY <= 0:
+        bulletY = PLAYER_START_Y
+        bullet_state = "ready"
+    elif bullet_state == "fire":
+        fire_bullet(bulletX, bulletY)
+        bulletY -= bulletY_change
 # 20) Draw the player, show the score, and update the display:
 #     a) Draw player at (playerX, playerY).
 #     b) Display score using `show_score(textX, textY)`.
 #     c) Refresh the screen using `pygame.display.update()`.
+# Score
+    player(playerX, playerY)
+    show_score(textX, textY)
+    pygame.display.update()
