@@ -27,11 +27,11 @@ background = pygame.image.load("bg_image.jpg")
 background = pygame.transform.scale(background, (SCREEN_WIDTH, SCREEN_HEIGHT))
 # 6) Set the game title and icon:
 caption = pygame.display.set_caption("Space Invader")
-icon = pygame.image.load("icon_image.jpg")
+icon = pygame.image.load("icon_image.png")
 pygame.display.set_icon(icon)
 #    b) Set initial player position using `playerX` and `playerY`.
 #    c) Create `playerX_change = 0` to control horizontal movement.
-player_image = pygame.image.load("player_image.jpg")
+player_image = pygame.image.load("player_image.png")
 player_image = pygame.transform.scale(player_image, (100, 100))
 playerX = PLAYER_START_X
 playerY = PLAYER_START_Y
@@ -51,7 +51,7 @@ num_of_enemies = 6
 #    c) Set random starting Y position between ENEMY_START_Y_MIN and ENEMY_START_Y_MAX.
 #    d) Set initial X speed (ENEMY_SPEED_X) and Y drop speed (ENEMY_SPEED_Y).
 for _i in range(num_of_enemies):
-    enemy_image.append(pygame.image.load("enemy_image.jpg"))
+    enemy_image.append(pygame.image.load("enemy_image.png"))
     enemy_image[_i] = (pygame.transform.scale(enemy_image, (50, 50)))
     enemyX.append(random.randint(0, SCREEN_WIDTH - 64))
     enemyY.append(random.randint(ENEMY_START_Y_MIN, ENEMY_START_Y_MAX))
@@ -61,7 +61,7 @@ for _i in range(num_of_enemies):
 #     a) Load bullet image `bullet.png`.
 #     b) Set bullet starting positions and movement speed.
 #     c) Use `bullet_state = "ready"` to track if bullet can be fired or is already moving.
-bullet_image = pygame.image.load("bullet_image.jpg")
+bullet_image = pygame.image.load("bullet_image.png")
 bulletX = 0
 bulletY = PLAYER_START_Y
 bulletX_change = 0
